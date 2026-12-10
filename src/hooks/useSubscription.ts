@@ -48,7 +48,7 @@ export function useSubscription() {
   });
 
   // Fetch available plans (always load, even without user)
-  const { data: plans, isLoading: loadingPlans } = useQuery({
+  const { data: plans, isLoading: loadingPlans, error: plansError, refetch: refetchPlans } = useQuery({
     queryKey: ['subscription-plans'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -91,6 +91,8 @@ export function useSubscription() {
   return {
     subscription,
     plans,
+    plansError,
+    refetchPlans,
     hasActiveSubscription,
     isTrialing,
     // Only consider subscription loading if user exists

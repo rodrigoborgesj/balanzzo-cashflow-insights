@@ -19,7 +19,7 @@ export default function Checkout() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, logout } = useAuth();
-  const { plans, isLoading: plansLoading, refetchSubscription } = useSubscription();
+  const { plans, isLoading: plansLoading, plansError, refetchPlans } = useSubscription();
   const { 
     hasCompanySubscription, 
     hasPersonalSubscription, 
@@ -181,12 +181,23 @@ export default function Checkout() {
   };
 
   // Show loading while checking module access or loading plans
-  if (moduleLoading || plansLoading || !plans) {
+  if (moduleLoading || plansLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           <p className="text-sm text-muted-foreground">Verificando acesso...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (plansError || !plans) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center space-y-4">
+          <p className="text-sm text-muted-foreground">Não foi possível carregar os planos para pagamento.</p>
+          <Button variant="outline" onClick={() => refetchPlans()}>Tentar novamente</Button>
         </div>
       </div>
     );

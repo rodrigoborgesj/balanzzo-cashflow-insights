@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Skeleton } from "@/components/ui/skeleton";
+import { checkoutLoginPath, checkoutPath } from "@/utils/checkoutNavigation";
 
 interface PricingPlansProps {
   showTitle?: boolean;
@@ -14,13 +14,7 @@ interface PricingPlansProps {
 export function PricingPlans({ showTitle = true }: PricingPlansProps) {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { plans, isLoading } = useSubscription();
-  const [showFallback, setShowFallback] = useState(false);
-
-  useEffect(() => {
-    const t = setTimeout(() => setShowFallback(true), 1500);
-    return () => clearTimeout(t);
-  }, []);
+  const { plans, isLoading, plansError, refetchPlans } = useSubscription();
 
   // Filter to show only enterprise recurring plans (exclude personal and one-time services) and mark quarterly as popular
   const cycleOrder: Record<string, number> = { monthly: 0, quarterly: 1, semiannual: 2, yearly: 3 };
@@ -32,29 +26,17 @@ export function PricingPlans({ showTitle = true }: PricingPlansProps) {
       popular: plan.billing_cycle === 'quarterly'
     }));
 
-  const fallbackPlans = [
-    { id: 'fallback-monthly', name: 'Plano Mensal', price_cents: 7800, billing_cycle: 'monthly', features: ['Todos os recursos essenciais', 'Suporte por email', 'Sem fidelidade'], popular: false },
-    { id: 'fallback-quarterly', name: 'Plano Trimestral', price_cents: 22200, billing_cycle: 'quarterly', features: ['Todos os recursos', 'Prioridade no suporte', 'Economia vs. mensal'], popular: true },
-    { id: 'fallback-semiannual', name: 'Plano Semestral', price_cents: 39800, billing_cycle: 'semiannual', features: ['Todos os recursos', 'Suporte prioritário', 'Economia vs. mensal'], popular: false },
-    { id: 'fallback-yearly', name: 'Plano Anual', price_cents: 74900, billing_cycle: 'yearly', features: ['Todos os recursos', 'Suporte VIP', 'Maior economia do ano'], popular: false },
-  ];
+  const plansToRender = displayPlans || [];
 
-  const plansToRender = (displayPlans && displayPlans.length > 0)
-    ? displayPlans
-    : (showFallback ? fallbackPlans : []);
-
-  const handleSelectPlan = (planId: string, isFallback: boolean = false) => {
-    if (isFallback || !planId) {
-      // Don't allow checkout with fallback plans
-      return;
-    }
+  const handleSelectPlan = (planId: string) => {
+    if (!planId) return;
     
     if (!isAuthenticated) {
       // Redirect to login/signup with return URL
-      navigate(`/login?redirect=/checkout&plan=${planId}`);
+      navigate(checkoutLoginPath(planId));
     } else {
       // Go directly to checkout
-      navigate(`/checkout?plan=${planId}`);
+      navigate(checkoutPath(planId));
     }
   };
 
@@ -143,8 +125,9 @@ export function PricingPlans({ showTitle = true }: PricingPlansProps) {
         {plansToRender.length === 0 ? (
           <div className="text-center py-8 sm:py-12">
             <p className="text-muted-foreground text-sm sm:text-base">
-              Carregando planos...
+              {plansError ? 'Não foi possível carregar os planos.' : 'Nenhum plano disponível no momento.'}
             </p>
+            <Button variant="outline" className="mt-4" onClick={() => refetchPlans()}>Tentar novamente</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -194,8 +177,7 @@ export function PricingPlans({ showTitle = true }: PricingPlansProps) {
                     className="w-full h-10 sm:h-11 text-sm sm:text-base"
                     variant={plan.popular ? 'default' : 'outline'}
                     size="lg"
-                    disabled={plan.id.startsWith('fallback-')}
-                    onClick={() => handleSelectPlan(plan.id, plan.id.startsWith('fallback-'))}
+                    onClick={() => handleSelectPlan(plan.id)}
                   >
                     Assinar Agora
                   </Button>

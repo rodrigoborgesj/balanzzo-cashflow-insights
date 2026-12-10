@@ -6,9 +6,12 @@
 
 # Checkout audit — active
 
-- [ ] Trace the current Pagar.me checkout, plans, payment-link creation and payment confirmation to identify why sales are inactive.
-- [ ] Correct the purchase flow and recurring card activation without weakening payment verification or duplicating access.
-- [ ] Test the checkout and payment rules; identify any Pagar.me dashboard setting or credential that still requires user action.
+- [x] Trace inactive sales: public catalog RPC returned permission denied, so four placeholder plans had disabled purchase buttons; verified on the published site.
+- [x] Restore public read-only active-plan access with security-invoker RPC and RLS; confirmed all four published purchase buttons enabled and leading to login.
+- [x] Remove inert fallback plans, add catalog retry states, and preserve the selected plan through the login return URL.
+- [x] Confirm all five recurring provider plans match stored prices/intervals, run five payment-rule tests and five frontend/parser tests.
+- [ ] Configure provider payment notifications and the matching signing secret (blocked by Pagar.me dashboard access; zero hooks and no PAGARME_WEBHOOK_SECRET configured).
+- [ ] Verify authenticated payment-link creation, an actual card payment and read-back of activated access (blocked by external unmanaged authentication and absent provider notifications; no charge was made).
 
 # Savings goals
 
