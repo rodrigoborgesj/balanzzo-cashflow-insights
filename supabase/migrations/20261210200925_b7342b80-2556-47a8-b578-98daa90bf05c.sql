@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.get_subscription_plans() TO anon, authenticated, service_role;
