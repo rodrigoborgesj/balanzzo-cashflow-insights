@@ -4,9 +4,11 @@
 - [x] Verify annual totals, hierarchy, category filters and CSV export with five calculation tests and desktop/mobile browser fixtures; keep monthly rendering separate and unchanged.
 - [ ] Verify the annual flow with a real signed-in account (blocked by external unmanaged authentication).
 
-# Checkout audit — paused by user
+# Checkout audit — active
 
-- [ ] Resume checkout configuration and live-payment verification only when the user requests it.
+- [ ] Trace the current Pagar.me checkout, plans, payment-link creation and payment confirmation to identify why sales are inactive.
+- [ ] Correct the purchase flow and recurring card activation without weakening payment verification or duplicating access.
+- [ ] Test the checkout and payment rules; identify any Pagar.me dashboard setting or credential that still requires user action.
 
 # Savings goals
 
@@ -20,4 +22,6 @@
 
 - [x] Read the Banco do Brasil statement using Lançamento for description and Valor for amount, identifying rows by date, time and document number.
 - [x] Leave out BB Rende Fácil movements and every "Saldo" line (Saldo Anterior, Saldo do dia) so the balance is not duplicated.
+- [x] Use Detalhes as the description, infer Pix/credit/debit/boleto from Lançamento, persist the payment method and display it in reconciliation.
+- [x] Validate the parser with four tests and the real statement: 402 transactions, including 342 Pix, 32 debit-card entries and 24 boletos.
 - [ ] Verify the filtered import through the reconciliation screen with a real account.
